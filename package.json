@@ -1,0 +1,62 @@
+{
+  "name": "maypen-mail",
+  "version": "1.0.1",
+  "description": "Maypen Mail — secure email client by Maypen Cybersecurity",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "keywords": [],
+  "author": "Maypen Cybersecurity",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.0",
+    "nodemailer": "^10.6.1",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Maypen Mail",
+  "build": {
+    "appId": "net.maypencs.mail",
+    "productName": "Maypen Mail",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!test/**"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Maypen Mail",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "copyright": "Copyright © 2026 Maypen Cybersecurity",
+    "protocols": [
+      {
+        "name": "Email",
+        "schemes": [
+          "mailto"
+        ]
+      }
+    ]
+  },
+  "homepage": "https://maypencs.net",
+  "copyright": "Copyright © 2026 Maypen Cybersecurity"
+}
