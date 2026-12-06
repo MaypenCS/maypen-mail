@@ -15,7 +15,7 @@ Scope: Maypen Mail v1.0.1 for Windows, as written in this repository.
 | **Attachments** | Held in memory (up to 300 recent ones) and checked by file name and extension only — contents are not scanned. Written to disk only when you save, open or forward one | No |
 | **Remote images** | Blocked by default. If you load them (per message, a trusted sender, or the global setting), your PC fetches them from the sender's servers, which can tell the sender you opened the email | Yes, to the image host, only when you allow it |
 | **Contacts** | Addresses you send to, senders of new incoming mail, and senders of inbox messages you've replied to are collected automatically for autocomplete | No |
-| **Passwords** | Encrypted with Windows DPAPI and used to log in to your provider | Only to your provider, over the connection security you choose |
+| **Passwords** | Encrypted with Windows DPAPI and used to log in to your provider | Only to your provider, over the connection security you choose. Certificates are checked by default; a hidden per-account setting (`allowInvalidCert`, not in the account form) turns that off. See `THREAT-MODEL.md`, section 3 and W7 |
 | **Read receipts** | If you tick "Read receipt" on a message you send, a `Disposition-Notification-To` header with your address is added. Incoming receipt requests aren't answered automatically | With that sent message |
 
 ## Third-party calls

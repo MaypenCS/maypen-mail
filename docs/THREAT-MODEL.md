@@ -36,7 +36,7 @@ A desktop IMAP/SMTP email client. It connects straight from the user's PC to the
 
 | Threat | Protection in the code | Where |
 |---|---|---|
-| Passive eavesdropping / tampering on the network (B1) | IMAP and SMTP over TLS. Certificate checking is on (`rejectUnauthorized` is true; there is no setting in the UI to turn it off). Port presets choose SSL/TLS or STARTTLS; SMTP `requireTLS` is set for STARTTLS | `src/lib/mail.js` |
+| Passive eavesdropping / tampering on the network (B1) | IMAP and SMTP over TLS when the account's connection security is SSL/TLS or STARTTLS (every provider preset uses one of them; the form also offers "None (insecure)", see section 4). SMTP `requireTLS` is set for STARTTLS. **Certificate verification is on by default but can be turned off per server:** the code sets `tls: { rejectUnauthorized: !allowInvalidCert }` for IMAP and for SMTP. `allowInvalidCert` is a hidden field on the account's `imap` / `smtp` settings. The account form never shows or sets it, but `store.saveAccount()` stores those settings as given, so it is set if someone edits `accounts.json` or if any renderer code calls `accounts:save` with it (W7). When it is `true`, the app accepts any certificate for that server (expired, self-signed or an attacker's), with no warning in the UI, so anyone who can intercept the connection could read the password and mail | `src/lib/mail.js` lines 121 and 324, `src/lib/store.js` `saveAccount()` |
 | Script execution from email HTML (B3) | HTML is passed through `sanitize-html` (no `<script>`, no event handlers), rendered in an `<iframe sandbox="allow-same-origin">` without `allow-scripts`, with its own CSP `script-src 'none'; form-action 'none'` | `src/lib/security.js`, `src/renderer/app.js` |
 | Tracking pixels / remote content (B3) | Remote images blocked by default by the body CSP (`img-src data:`); `cid:` inline images converted to `data:` URIs so they never hit the network. Per-message "load images" and a trusted-sender list are user choices | same |
 | App window hijack (B3) | Navigation of the app window blocked; new windows denied and only `http(s)`/`mailto` opened externally; app CSP `connect-src 'none'`; Node integration off; renderer `sandbox: true`; permission requests limited to notifications and clipboard writes | `src/main.js`, `src/renderer/index.html` |
@@ -54,6 +54,7 @@ A desktop IMAP/SMTP email client. It connects straight from the user's PC to the
 - **End-to-end encryption.** There is no S/MIME or PGP. Messages are protected in transit to the provider only, and stored unencrypted on the provider's servers.
 - **Weak or reused mail passwords, missing MFA.** The app uses the password the user enters (app passwords where the provider requires them).
 - **A user choosing "None" for connection security.** The account form offers a no-encryption option; with it, the password and mail travel in clear text.
+- **An account with `allowInvalidCert` set.** For that server, certificate checks are off, so TLS no longer protects against an attacker who can intercept the connection (see section 3 and W7). The app shows no sign that the flag is set.
 
 ## 5. Where credentials are stored
 
@@ -67,7 +68,7 @@ In memory, decrypted passwords are held by each live IMAP/SMTP connection object
 
 ## 6. Weaknesses found in this review
 
-Ordered by priority. None are fixed in this PR; this is documentation only.
+Numbered for reference; W1, W2 and W7 matter most. None are fixed in this PR; this is documentation only.
 
 - **W1. Opened or saved attachments don't get Mark-of-the-Web.** `att:open`, `att:save` and `att:saveAll` write files with `fs.writeFileSync` and no `Zone.Identifier` stream. Windows SmartScreen and Office Protected View use that mark to treat downloaded files as untrusted, so an `.exe`, `.lnk`, `.hta` or macro document opened from Maypen Mail gets fewer Windows warnings than the same file downloaded in a browser or opened from Outlook. Files inside a saved `.zip` inherit nothing either. The in-app "Open anyway" prompt is the only barrier. *Suggested fix:* write `<file>:Zone.Identifier` with `[ZoneTransfer]\r\nZoneId=3` after every attachment write (and to temp files), and consider blocking direct open of the highest-risk types (`exe`, `scr`, `hta`, `lnk`, `js`, `vbs`, `ps1`, `msi`).
 - **W2. The renderer can call every IPC handler.** `preload.js` exposes a generic `invoke(channel, ...args)` with no channel allow-list, and the handlers don't check the caller. Today the renderer only runs the app's own code and message HTML can't run scripts, so this needs a separate bug (for example an injection in the app UI) to matter. If that happened, handlers such as `mail:send` (attachments by local path), `file:stat`, `accounts:remove` and `mail:folderDelete` would be reachable. *Suggested fix:* allow-list channels in the preload and validate arguments (especially file paths) in the main process.
@@ -75,6 +76,7 @@ Ordered by priority. None are fixed in this PR; this is documentation only.
 - **W4. Opened attachments stay in `%TEMP%\maypen-mail`.** Files written by `att:open` and forward (`att:tempPaths`) are never cleaned up. *Suggested fix:* delete the folder on startup/quit.
 - **W5. Local caches are plain text.** Message list cache (sender, subject, snippet), auto-collected contacts and **scheduled messages (full drafts)** are plain JSON in `%APPDATA%\Maypen Mail\data`. This is normal for desktop mail clients, but it should be documented (done in `PRIVACY.md`) or encrypted with DPAPI too.
 - **W6. "Verified safe" wording.** The trusted verdict label can read as a guarantee. Something like "No warning signs found" would match what the check actually does.
+- **W7. `accounts:save` accepts any `imap` / `smtp` fields, including `allowInvalidCert`.** `saveAccount()` copies the objects it is given (`imap: { ...input.imap }`, `smtp: { ...input.smtp }`), and `src/lib/mail.js` turns certificate verification off when `allowInvalidCert` is true. The UI never sets the flag, but a hand-edited `accounts.json` or any renderer call to `accounts:save` (reachable through W2) can switch certificate checks off for an account without any visible sign. *Suggested fix:* allow-list the account fields in `saveAccount()` (`host`, `port`, `security`, `user`) and drop `allowInvalidCert`, or keep it only behind an explicit, visible per-account warning.
 
 ## 7. Assumptions
 
