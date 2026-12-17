@@ -64,8 +64,8 @@ function groupOf(ts) {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (ts >= start) return 'Today';
   if (ts >= start - 864e5) return 'Yesterday';
-  if (ts >= start - 6 * 864e5) return 'This week';
-  if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) return 'Earlier this month';
+  if (ts >= start - 6 * 864e5) return 'This Week';
+  if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) return 'Earlier This Month';
   if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString([], { month: 'long' });
   return String(d.getFullYear());
 }
@@ -176,13 +176,13 @@ function renderNav() {
   const nav = $('#nav');
   nav.innerHTML = '';
   if (!S.accounts.length) {
-    nav.appendChild(frag(`<div class="nav-empty">No accounts yet.<br><button class="btn primary" id="nav-add">${icon('plus')} Add account</button></div>`));
+    nav.appendChild(frag(`<div class="nav-empty">No accounts yet.<br><button class="btn primary" id="nav-add">${icon('plus')} Add Account</button></div>`));
     $('#nav-add').onclick = () => openAccountEditor();
     return;
   }
   const totalUnread = S.accounts.reduce((n, a) => n + ((S.folders[a.id] || []).find(f => f.specialUse === '\\Inbox') || {}).unseen || 0, 0);
   if (S.accounts.length > 1) {
-    const u = navItem({ ic: 'unified', label: 'All inboxes', count: totalUnread, active: S.view.acct === 'unified' });
+    const u = navItem({ ic: 'unified', label: 'All Inboxes', count: totalUnread, active: S.view.acct === 'unified' });
     u.onclick = () => selectView('unified', 'INBOX');
     nav.appendChild(u);
   }
@@ -193,9 +193,9 @@ function renderNav() {
     const head = frag(`<button class="acct-head ${collapsed ? 'collapsed' : ''}" title="${esc(a.email)}">${icon('chevron', 'chev')}<span class="swatch" style="background:${esc(a.color)}"></span><span class="email">${esc(a.name || a.email)}</span><span class="state ${st}" title="${st === 'on' ? 'Connected (push)' : st === 'off' ? 'Offline — retrying' : 'Connecting'}"></span></button>`);
     head.onclick = () => { S.collapsed[a.id] = !S.collapsed[a.id]; localStorage.setItem('collapsed', JSON.stringify(S.collapsed)); renderNav(); };
     head.oncontextmenu = e => { e.preventDefault(); openMenu(e.clientX, e.clientY, [
-      { label: 'Refresh folders', icon: 'inbox', run: () => loadFolders(a.id, true) },
-      { label: 'New folder…', icon: 'plus', run: () => newFolder(a.id) },
-      { label: 'Account settings', icon: 'user', run: () => openAccountEditor(a) },
+      { label: 'Refresh Folders', icon: 'inbox', run: () => loadFolders(a.id, true) },
+      { label: 'New Folder…', icon: 'plus', run: () => newFolder(a.id) },
+      { label: 'Account Settings', icon: 'user', run: () => openAccountEditor(a) },
     ]); };
     sec.appendChild(head);
     const wrap = frag(`<div class="acct-folders ${collapsed ? 'collapsed' : ''}"></div>`);
@@ -225,19 +225,19 @@ function navItem({ ic, label, count, active, depth = 0 }) {
 }
 function folderMenu(acctId, f) {
   const items = [
-    { label: 'Mark all as read', icon: 'check', run: async () => { await call('mail:markAllRead', acctId, f.path); f.unseen = 0; renderNav(); if (S.view.folder === f.path) { S.list.forEach(m => { m.seen = true; }); renderList(); } } },
-    { label: 'New subfolder…', icon: 'plus', run: () => newFolder(acctId, f) },
+    { label: 'Mark All as Read', icon: 'check', run: async () => { await call('mail:markAllRead', acctId, f.path); f.unseen = 0; renderNav(); if (S.view.folder === f.path) { S.list.forEach(m => { m.seen = true; }); renderList(); } } },
+    { label: 'New Subfolder…', icon: 'plus', run: () => newFolder(acctId, f) },
   ];
   if (!f.specialUse) {
     items.push({ label: 'Rename…', icon: 'drafts', run: async () => {
-      const n = await promptBox('Rename folder', 'New name', f.name);
+      const n = await promptBox('Rename Folder', 'New Name', f.name);
       if (!n || n === f.name) return;
       const parent = f.path.includes(f.delimiter) ? f.path.slice(0, f.path.lastIndexOf(f.delimiter) + 1) : '';
       S.folders[acctId] = await call('mail:folderRename', acctId, f.path, parent + n);
       renderNav();
     } });
-    items.push({ label: 'Delete folder', icon: 'trash', danger: true, run: async () => {
-      if (!await confirmBox('Delete folder', `Delete <b>${esc(f.name)}</b> and everything in it? This can't be undone.`, 'Delete', true)) return;
+    items.push({ label: 'Delete Folder', icon: 'trash', danger: true, run: async () => {
+      if (!await confirmBox('Delete Folder', `Delete <b>${esc(f.name)}</b> and everything in it? This can't be undone.`, 'Delete', true)) return;
       S.folders[acctId] = await call('mail:folderDelete', acctId, f.path);
       if (S.view.folder === f.path) selectView(acctId, 'INBOX'); else renderNav();
     } });
@@ -254,7 +254,7 @@ function folderMenu(acctId, f) {
   return items;
 }
 async function newFolder(acctId, parent) {
-  const n = await promptBox('New folder', parent ? `Inside "${parent.name}"` : 'Folder name');
+  const n = await promptBox('New Folder', parent ? `Inside "${parent.name}"` : 'Folder Name');
   if (!n) return;
   const p = parent ? parent.path + (parent.delimiter || '/') + n : n;
   S.folders[acctId] = await call('mail:folderCreate', acctId, p);
@@ -283,7 +283,7 @@ function bumpUnread(acctId, folder, delta) {
 
 /* ---------------- list ---------------- */
 function viewTitle() {
-  if (S.view.acct === 'unified') return 'All inboxes';
+  if (S.view.acct === 'unified') return 'All Inboxes';
   const f = folderMeta(S.view.acct, S.view.folder);
   return f ? folderLabel(f) : (S.view.folder === 'INBOX' ? 'Inbox' : S.view.folder);
 }
@@ -292,7 +292,7 @@ function updateListTitle() {
   const unread = S.list.filter(m => !m.seen).length;
   $('#list-count').textContent = S.list.length ? (unread ? `${unread} unread` : `${S.list.length} loaded`) : '';
   const a = acctById(S.view.acct);
-  $('#search-scope').textContent = S.view.acct === 'unified' ? 'All inboxes' : `${viewTitle()} · ${a ? a.email : ''}`;
+  $('#search-scope').textContent = S.view.acct === 'unified' ? 'All Inboxes' : `${viewTitle()} · ${a ? a.email : ''}`;
 }
 
 function selectView(acct, folder) {
@@ -337,7 +337,7 @@ async function loadList({ reset = false, more = false, silent = false } = {}) {
     renderList();
   } catch (e) {
     if (token !== S.token) return;
-    if (!S.list.length) list.innerHTML = `<div class="list-empty"><img src="${MARK}" alt=""><h3>Couldn't load messages</h3><div>${esc(cleanErr(e.message))}</div><br><button class="btn" id="retry">Try again</button></div>`;
+    if (!S.list.length) list.innerHTML = `<div class="list-empty"><img src="${MARK}" alt=""><h3>Couldn't Load Messages</h3><div>${esc(cleanErr(e.message))}</div><br><button class="btn" id="retry">Try Again</button></div>`;
     else toast(cleanErr(e.message), 'err');
     const rb = $('#retry'); if (rb) rb.onclick = () => loadList({ reset: true });
   } finally {
@@ -366,7 +366,7 @@ function renderList() {
   list.innerHTML = '';
   if (!items.length) {
     const msg = S.filter !== 'all' || S.query ? 'Nothing matches this filter.' : 'This folder is empty.';
-    list.appendChild(frag(`<div class="list-empty"><img src="${MARK}" alt=""><h3>All clear</h3><div>${msg}</div></div>`));
+    list.appendChild(frag(`<div class="list-empty"><img src="${MARK}" alt=""><h3>All Clear</h3><div>${msg}</div></div>`));
   }
   const isSent = ['\\Sent', '\\Drafts'].includes((folderMeta(S.view.acct, S.view.folder) || {}).specialUse);
   const multiAcct = S.view.acct === 'unified' && S.accounts.length > 1;
@@ -388,14 +388,14 @@ function renderList() {
       <div class="msg-actions">
         <button class="icon-btn" data-act="archive" title="Archive (E)">${icon('archive')}</button>
         <button class="icon-btn danger" data-act="delete" title="Delete (Del)">${icon('trash')}</button>
-        <button class="icon-btn" data-act="read" title="${m.seen ? 'Mark unread' : 'Mark read'} (U)">${icon(m.seen ? 'dot' : 'check')}</button>
+        <button class="icon-btn" data-act="read" title="${m.seen ? 'Mark Unread' : 'Mark Read'} (U)">${icon(m.seen ? 'dot' : 'check')}</button>
         <button class="icon-btn ${m.flagged ? 'active' : ''}" data-act="flag" title="Flag (S)">${icon('flag')}</button>
       </div></div>`);
     df.appendChild(row);
   }
   list.appendChild(df);
   if (S.hasMore && !S.serverSearch) {
-    const b = btn(S.loading ? 'Loading…' : 'Load older messages', 'load-more', () => loadList({ more: true }));
+    const b = btn(S.loading ? 'Loading…' : 'Load Older Messages', 'load-more', () => loadList({ more: true }));
     list.appendChild(b);
   }
   list.scrollTop = st;
@@ -438,12 +438,12 @@ $('#list').addEventListener('contextmenu', e => {
     { label: 'Reply', icon: 'reply', run: async () => { await openMessage(key); replyTo('reply'); } },
     { label: 'Forward', icon: 'forward', run: async () => { await openMessage(key); replyTo('forward'); } },
     '-',
-    { label: m.seen ? 'Mark as unread' : 'Mark as read', icon: 'dot', run: () => rowAction('read', keys) },
+    { label: m.seen ? 'Mark as Unread' : 'Mark as Read', icon: 'dot', run: () => rowAction('read', keys) },
     { label: m.flagged ? 'Unflag' : 'Flag', icon: 'flag', run: () => rowAction('flag', keys) },
     { label: 'Snooze…', icon: 'snooze', run: () => snoozePicker(key) },
     { label: 'Move to…', icon: 'folder', run: () => movePicker(keys) },
     { label: 'Archive', icon: 'archive', run: () => rowAction('archive', keys) },
-    { label: 'Report junk', icon: 'junk', run: () => rowAction('junk', keys) },
+    { label: 'Report Junk', icon: 'junk', run: () => rowAction('junk', keys) },
     '-',
     { label: 'Delete', icon: 'trash', danger: true, run: () => rowAction('delete', keys) },
   ]);
@@ -565,7 +565,7 @@ function removeFromList(keys) {
 function movePicker(keys) {
   const acct = keys[0].split('|')[0];
   if (keys.some(k => k.split('|')[0] !== acct)) return toast('Select messages from a single account to move them', 'err');
-  const body = frag(`<div><input class="input" placeholder="Filter folders…" style="margin-bottom:10px"><div class="menu folder-pick" style="position:static;box-shadow:none;animation:none"></div></div>`);
+  const body = frag(`<div><input class="input" placeholder="Filter Folders…" style="margin-bottom:10px"><div class="menu folder-pick" style="position:static;box-shadow:none;animation:none"></div></div>`);
   const listEl = $('.folder-pick', body);
   const draw = q => {
     listEl.innerHTML = '';
@@ -589,14 +589,14 @@ function snoozePicker(key) {
   const at = (d, h) => { const x = new Date(now); x.setDate(x.getDate() + d); x.setHours(h, 0, 0, 0); return x; };
   const nextMon = (() => { const x = new Date(now); x.setDate(x.getDate() + ((8 - x.getDay()) % 7 || 7)); x.setHours(8, 0, 0, 0); return x; })();
   const opts = [
-    ['Later today', new Date(now.getTime() + 3 * 3600e3)],
-    ['This evening', at(0, 18)],
-    ['Tomorrow morning', at(1, 8)],
-    ['This weekend', (() => { const x = new Date(now); x.setDate(x.getDate() + ((6 - x.getDay() + 7) % 7 || 7)); x.setHours(9, 0, 0, 0); return x; })()],
-    ['Next week', nextMon],
-    ['In a month', at(30, 8)],
+    ['Later Today', new Date(now.getTime() + 3 * 3600e3)],
+    ['This Evening', at(0, 18)],
+    ['Tomorrow Morning', at(1, 8)],
+    ['This Weekend', (() => { const x = new Date(now); x.setDate(x.getDate() + ((6 - x.getDay() + 7) % 7 || 7)); x.setHours(9, 0, 0, 0); return x; })()],
+    ['Next Week', nextMon],
+    ['In a Month', at(30, 8)],
   ].filter(([, d]) => d > now);
-  const body = frag(`<div><div class="opt-grid"></div><div class="section-title">Pick a date &amp; time</div><div class="row"><input type="datetime-local" class="input"><button class="btn primary narrow">Snooze</button></div></div>`);
+  const body = frag(`<div><div class="opt-grid"></div><div class="section-title">Pick a Date &amp; Time</div><div class="row"><input type="datetime-local" class="input"><button class="btn primary narrow">Snooze</button></div></div>`);
   const grid = $('.opt-grid', body);
   const go = async d => {
     md.close();
@@ -609,7 +609,7 @@ function snoozePicker(key) {
   };
   for (const [l, d] of opts) { const b = frag(`<button class="opt">${esc(l)}<small>${fmtFull(d)}</small></button>`); b.onclick = () => go(d); grid.appendChild(b); }
   $('.btn', body).onclick = () => { const v = $('input', body).value; if (v) go(new Date(v)); };
-  const md = modal({ title: 'Snooze until…', body, foot: false });
+  const md = modal({ title: 'Snooze Until…', body, foot: false });
 }
 
 /* ---------------- reader ---------------- */
@@ -617,14 +617,14 @@ function showReaderEmpty() {
   S.message = null;
   const r = $('#reader');
   if (!S.accounts.length) return showWelcome();
-  r.innerHTML = `<div class="reader-empty"><img class="big-mark" src="${MARK}" alt=""><h3>Select a message</h3><div>Every message is scanned by Maypen Shield for spoofing, lookalike domains, deceptive links and dangerous attachments.</div>
-  <div class="kbd-hints"><kbd>C</kbd><span>Compose</span><kbd>R</kbd><span>Reply · <kbd>A</kbd> reply all · <kbd>F</kbd> forward</span><kbd>E</kbd><span>Archive · <kbd>Del</kbd> delete</span><kbd>J</kbd><span>Next · <kbd>K</kbd> previous</span><kbd>/</kbd><span>Search</span><kbd>?</kbd><span>All shortcuts</span></div></div>`;
+  r.innerHTML = `<div class="reader-empty"><img class="big-mark" src="${MARK}" alt=""><h3>Select a Message</h3><div>Every message is scanned by Maypen Shield for spoofing, lookalike domains, deceptive links and dangerous attachments.</div>
+  <div class="kbd-hints"><kbd>C</kbd><span>Compose</span><kbd>R</kbd><span>Reply · <kbd>A</kbd> Reply All · <kbd>F</kbd> Forward</span><kbd>E</kbd><span>Archive · <kbd>Del</kbd> Delete</span><kbd>J</kbd><span>Next · <kbd>K</kbd> Previous</span><kbd>/</kbd><span>Search</span><kbd>?</kbd><span>All Shortcuts</span></div></div>`;
 }
 
 function showWelcome() {
-  $('#list').innerHTML = `<div class="list-empty"><img src="${MARK}" alt=""><h3>No accounts</h3><div>Add your business email to get started.</div></div>`;
+  $('#list').innerHTML = `<div class="list-empty"><img src="${MARK}" alt=""><h3>No Accounts</h3><div>Add your business email to get started.</div></div>`;
   $('#reader').innerHTML = `<div class="welcome"><img src="${MARK}" alt=""><h1>Welcome to <em>Maypen Mail</em></h1><p>Fast, private, security-first email for Windows — by Maypen Cybersecurity.</p>
-  <button class="btn primary" id="welcome-add" style="height:42px;padding:0 24px">${icon('plus')} Add your email account</button>
+  <button class="btn primary" id="welcome-add" style="height:42px;padding:0 24px">${icon('plus')} Add Your Email Account</button>
   <div class="feature-list">
     <div>${icon('shieldCheck')}<span>Threat scanning: SPF, DKIM, DMARC, spoofing &amp; lookalikes</span></div>
     <div>${icon('eye')}<span>Tracking pixels &amp; remote images blocked by default</span></div>
@@ -658,14 +658,14 @@ async function openMessage(key) {
     renderReader();
   } catch (e) {
     if (S.selected !== key) return;
-    $('#reader').innerHTML = `<div class="reader-empty"><h3>Couldn't open message</h3><div>${esc(cleanErr(e.message))}</div></div>`;
+    $('#reader').innerHTML = `<div class="reader-empty"><h3>Couldn't Open Message</h3><div>${esc(cleanErr(e.message))}</div></div>`;
   }
 }
 
 function verdictChip(sec) {
-  const map = { trusted: ['shieldCheck', 'Verified safe'], caution: ['warn', 'Caution'], danger: ['warn', 'Threat detected'] };
+  const map = { trusted: ['shieldCheck', 'Verified Safe'], caution: ['warn', 'Caution'], danger: ['warn', 'Threat Detected'] };
   let [ic, label] = map[sec.verdict];
-  if (sec.verdict === 'trusted' && sec.auth.dmarc !== 'pass' && sec.auth.dkim !== 'pass') label = 'No threats found';
+  if (sec.verdict === 'trusted' && sec.auth.dmarc !== 'pass' && sec.auth.dkim !== 'pass') label = 'No Threats Found';
   return `<button class="verdict ${sec.verdict}" id="verdict" title="Maypen Shield — click for details">${icon(ic)}${label}</button>`;
 }
 
@@ -686,19 +686,19 @@ function renderReader() {
   r.innerHTML = `
   <div class="reader-toolbar">
     <button class="tb-btn primary" data-a="reply" title="Reply (R)">${icon('reply')}Reply</button>
-    <button class="tb-btn" data-a="replyAll" title="Reply all (A)">${icon('replyAll')}Reply all</button>
+    <button class="tb-btn" data-a="replyAll" title="Reply All (A)">${icon('replyAll')}Reply All</button>
     <button class="tb-btn" data-a="forward" title="Forward (F)">${icon('forward')}Forward</button>
     <span class="sep"></span>
     <button class="icon-btn" data-a="archive" title="Archive (E)">${icon('archive')}</button>
     <button class="icon-btn danger" data-a="delete" title="Delete (Del)">${icon('trash')}</button>
-    <button class="icon-btn" data-a="junk" title="Report junk">${icon('junk')}</button>
-    <button class="icon-btn" data-a="move" title="Move to folder (V)">${icon('folder')}</button>
+    <button class="icon-btn" data-a="junk" title="Report Junk">${icon('junk')}</button>
+    <button class="icon-btn" data-a="move" title="Move to Folder (V)">${icon('folder')}</button>
     <span class="sep"></span>
     <button class="icon-btn ${m.flags.flagged ? 'active' : ''}" data-a="flag" title="Flag (S)">${icon('flag')}</button>
-    <button class="icon-btn" data-a="unread" title="Mark unread (U)">${icon('dot')}</button>
+    <button class="icon-btn" data-a="unread" title="Mark Unread (U)">${icon('dot')}</button>
     <button class="icon-btn" data-a="snooze" title="Snooze (B)">${icon('snooze')}</button>
     <div class="spacer"></div>
-    <button class="icon-btn ${S.settings.darkEmails ? 'active' : ''}" data-a="dark" title="Dark reading mode">${icon('moon')}</button>
+    <button class="icon-btn ${S.settings.darkEmails ? 'active' : ''}" data-a="dark" title="Dark Reading Mode">${icon('moon')}</button>
     <button class="icon-btn" data-a="more" title="More">${icon('more')}</button>
   </div>
   <div class="reader-scroll">
@@ -712,22 +712,22 @@ function renderReader() {
       <div class="sender-date">${fmtFull(m.date)}${acct && S.accounts.length > 1 ? `<div style="text-align:right;margin-top:2px"><span class="msg-acct" style="background:${esc(acct.color)}"></span>${esc(acct.email)}</div>` : ''}</div>
     </div>
     ${high.length ? `<div class="banner danger">${icon('warn')}<div><b>Maypen Shield warning:</b> ${esc(high[0].title)}. ${esc(high[0].detail)}${high.length > 1 ? ` (+${high.length - 1} more)` : ''}</div><div class="spacer"></div><button class="link-btn" data-a="shield">Details</button></div>` : ''}
-    ${m.hasRemote && !allowRemote ? `<div class="banner">${icon('image')}<div>Remote images blocked to protect your privacy${sec.tracking.pixels ? ` · <b>${sec.tracking.pixels} tracking pixel${sec.tracking.pixels > 1 ? 's' : ''}</b> stopped` : ''}.</div><div class="spacer"></div><button class="link-btn" data-a="loadimg">Load images</button><button class="link-btn" data-a="trust">Always from sender</button></div>` : ''}
+    ${m.hasRemote && !allowRemote ? `<div class="banner">${icon('image')}<div>Remote images blocked to protect your privacy${sec.tracking.pixels ? ` · <b>${sec.tracking.pixels} tracking pixel${sec.tracking.pixels > 1 ? 's' : ''}</b> stopped` : ''}.</div><div class="spacer"></div><button class="link-btn" data-a="loadimg">Load Images</button><button class="link-btn" data-a="trust">Always From Sender</button></div>` : ''}
     <div class="shield-panel ${S.shieldOpen ? '' : 'hidden'}" id="shield">
-      <div class="shield-head"><img src="${MARK}" alt=""><h4>Maypen Shield analysis</h4><span class="muted" style="font-size:12px">Risk</span><div class="meter"><i style="width:${Math.max(4, sec.score)}%;background:${meterColor}"></i></div><span class="shield-score" style="color:${meterColor}">${sec.score}</span></div>
+      <div class="shield-head"><img src="${MARK}" alt=""><h4>Maypen Shield Analysis</h4><span class="muted" style="font-size:12px">Risk</span><div class="meter"><i style="width:${Math.max(4, sec.score)}%;background:${meterColor}"></i></div><span class="shield-score" style="color:${meterColor}">${sec.score}</span></div>
       <div class="auth-grid">
         ${['spf', 'dkim', 'dmarc'].map(k => `<div class="auth-cell"><div class="k">${k.toUpperCase()}</div><div class="v ${esc(sec.auth[k])}">${esc(sec.auth[k])}</div></div>`).join('')}
       </div>
       <div class="findings">${sec.findings.map(f => `<div class="finding ${f.level}">${icon(f.level === 'ok' ? 'shieldCheck' : f.level === 'info' ? 'info' : 'warn')}<div><b>${esc(f.title)}</b><span>${esc(f.detail)}</span></div></div>`).join('') || '<div class="finding ok">' + icon('shieldCheck') + '<div><b>No issues found</b></div></div>'}</div>
-      <div class="shield-extra"><span>Sender domain <b>${esc(sec.fromDomain)}</b></span><span>Links <b>${sec.links.total}</b> to <b>${sec.links.hosts.length}</b> site(s)</span><span>Remote images <b>${sec.tracking.remoteImages}</b></span><span>Tracking pixels <b>${sec.tracking.pixels}</b></span></div>
-      ${sec.links.hosts.length ? `<details class="hops"><summary>Link destinations (${sec.links.hosts.length})</summary><ol>${sec.links.hosts.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
-      ${sec.hops.length ? `<details class="hops"><summary>Delivery path (${sec.hops.length} hops)</summary><ol>${sec.hops.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
+      <div class="shield-extra"><span>Sender Domain <b>${esc(sec.fromDomain)}</b></span><span>Links <b>${sec.links.total}</b> to <b>${sec.links.hosts.length}</b> site(s)</span><span>Remote Images <b>${sec.tracking.remoteImages}</b></span><span>Tracking Pixels <b>${sec.tracking.pixels}</b></span></div>
+      ${sec.links.hosts.length ? `<details class="hops"><summary>Link Destinations (${sec.links.hosts.length})</summary><ol>${sec.links.hosts.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
+      ${sec.hops.length ? `<details class="hops"><summary>Delivery Path (${sec.hops.length} hops)</summary><ol>${sec.hops.map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` : ''}
     </div>
     ${visibleAtts.length ? `<div class="atts">${visibleAtts.map(a => {
       const ext = (a.filename.split('.').pop() || '').slice(0, 4);
       const isRisky = [...risky].some(t => t.includes(a.filename));
       return `<div class="att ${isRisky ? 'risky' : ''}" data-key="${esc(a.key)}"><div class="att-ext" data-prev="${/^image\//.test(a.contentType) ? esc(a.key) : ''}">${esc(ext)}</div><div class="att-info"><div class="att-name" title="${esc(a.filename)}">${esc(a.filename)}</div><div class="att-size">${fmtSize(a.size)}${isRisky ? ' · <span style="color:var(--danger)">dangerous type</span>' : ''}</div></div><button class="icon-btn" data-att="open" title="Open">${icon('open')}</button><button class="icon-btn" data-att="save" title="Save">${icon('download')}</button></div>`;
-    }).join('')}${visibleAtts.length > 1 ? `<button class="btn ghost" data-a="saveall">${icon('download')} Save all</button>` : ''}</div>` : ''}
+    }).join('')}${visibleAtts.length > 1 ? `<button class="btn ghost" data-a="saveall">${icon('download')} Save All</button>` : ''}</div>` : ''}
     <div class="body-wrap ${m.html ? '' : 'plain'} ${m.html && S.settings.darkEmails ? 'dark-email' : ''}"><iframe id="body-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
     <div class="quick-reply">
       <button data-a="reply">${icon('reply')}Reply</button>
@@ -812,12 +812,12 @@ function onLinkClick(href, text) {
     : dangerMsg ? `<div class="banner danger" style="margin:0 0 14px">${icon('warn')}<div>Maypen Shield flagged this message as a likely threat.</div></div>` : '';
   const hostHtml = esc(href).replace(esc(host), `<b style="color:var(--lime)">${esc(host)}</b>`);
   const m = modal({
-    title: 'Open link?',
+    title: 'Open Link?',
     body: `${warn}<div class="label" style="margin-bottom:6px">Destination</div><div class="raw-headers" style="max-height:140px">${hostHtml}</div>`,
     foot: [
-      btn(`${icon('code')} Copy link`, 'ghost', () => { navigator.clipboard.writeText(href); toast('Link copied'); m.close(); }),
+      btn(`${icon('code')} Copy Link`, 'ghost', () => { navigator.clipboard.writeText(href); toast('Link copied'); m.close(); }),
       btn('Cancel', '', () => m.close()),
-      btn(`${icon('open')} Open in browser`, deceptive || ip ? 'danger' : 'primary', () => { quiet('shell:open', href); m.close(); }),
+      btn(`${icon('open')} Open in Browser`, deceptive || ip ? 'danger' : 'primary', () => { quiet('shell:open', href); m.close(); }),
     ],
   });
 }
@@ -830,7 +830,7 @@ $('#reader').addEventListener('click', async e => {
     if (att.dataset.att === 'save') { const p = await call('att:save', key); if (p) toast('Saved to ' + p); }
     else {
       const risky = att.closest('.att').classList.contains('risky');
-      if (risky && !await confirmBox('Open dangerous attachment?', 'Maypen Shield flagged this file type as able to run code or steal credentials. Only open it if you were expecting it from a sender you trust.', 'Open anyway', true)) return;
+      if (risky && !await confirmBox('Open Dangerous Attachment?', 'Maypen Shield flagged this file type as able to run code or steal credentials. Only open it if you were expecting it from a sender you trust.', 'Open Anyway', true)) return;
       await call('att:open', key);
     }
     return;
@@ -854,13 +854,13 @@ $('#reader').addEventListener('click', async e => {
     case 'dark': S.settings = await call('settings:set', { darkEmails: !S.settings.darkEmails }); return renderReader();
     case 'saveall': { const p = await call('att:saveAll', m.attachments.map(x => x.key)); if (p) toast('Saved to ' + p); return; }
     case 'more': return menuAt(a, [
-      { label: 'View message headers', icon: 'code', run: () => modal({ title: 'Message headers', wide: true, body: `<div class="raw-headers" style="max-height:none">${esc(m.headers)}</div>`, foot: false }) },
+      { label: 'View Message Headers', icon: 'code', run: () => modal({ title: 'Message Headers', wide: true, body: `<div class="raw-headers" style="max-height:none">${esc(m.headers)}</div>`, foot: false }) },
       { label: 'Save as .eml', icon: 'download', run: async () => { const p = await call('mail:saveEml', m.accountId, m.folder, m.uid, m.subject); if (p) toast('Saved to ' + p); } },
       { label: 'Print…', icon: 'print', run: () => printMessage(m) },
       m.listUnsubscribe ? { label: 'Unsubscribe', icon: 'unsubscribe', run: () => unsubscribe(m) } : null,
       '-',
-      { label: 'Copy sender address', icon: 'user', run: () => { navigator.clipboard.writeText(m.from.address); toast('Copied'); } },
-      { label: 'Report junk', icon: 'junk', run: () => rowAction('junk', [m.key]) },
+      { label: 'Copy Sender Address', icon: 'user', run: () => { navigator.clipboard.writeText(m.from.address); toast('Copied'); } },
+      { label: 'Report Junk', icon: 'junk', run: () => rowAction('junk', [m.key]) },
     ]);
   }
 });
@@ -953,7 +953,7 @@ function openCompose(init = {}) {
   S.compose = c;
   const showCc = c.cc.length || c.bcc.length;
   const el = frag(`<div class="compose">
-    <div class="compose-head"><h3>${esc(c.subject || 'New message')}</h3><span class="status"></span>
+    <div class="compose-head"><h3>${esc(c.subject || 'New Message')}</h3><span class="status"></span>
       <button class="icon-btn" data-c="min" title="Minimize">${icon('dot')}</button>
       <button class="icon-btn" data-c="max" title="Expand">${icon('open')}</button>
       <button class="icon-btn" data-c="close" title="Close (saves draft)">${icon('close')}</button></div>
@@ -972,24 +972,24 @@ function openCompose(init = {}) {
       <button class="icon-btn" data-cmd="italic" title="Italic (Ctrl+I)">${icon('italic')}</button>
       <button class="icon-btn" data-cmd="underline" title="Underline (Ctrl+U)">${icon('underline')}</button>
       <button class="icon-btn" data-cmd="strikeThrough" title="Strikethrough">${icon('strike')}</button>
-      <label class="icon-btn" title="Text color" style="position:relative"><span style="font-weight:700;border-bottom:3px solid var(--lime);line-height:1">A</span><input type="color" data-cmd="foreColor" value="#b6ff3b" style="position:absolute;opacity:0;inset:0;cursor:pointer"></label>
+      <label class="icon-btn" title="Text Color" style="position:relative"><span style="font-weight:700;border-bottom:3px solid var(--lime);line-height:1">A</span><input type="color" data-cmd="foreColor" value="#b6ff3b" style="position:absolute;opacity:0;inset:0;cursor:pointer"></label>
       <span class="sep"></span>
       <button class="icon-btn" data-cmd="insertUnorderedList" title="Bullets">${icon('ul')}</button>
       <button class="icon-btn" data-cmd="insertOrderedList" title="Numbering">${icon('ol')}</button>
       <button class="icon-btn" data-cmd="formatBlock" data-val="blockquote" title="Quote">${icon('quote')}</button>
-      <button class="icon-btn" data-cmd="createLink" title="Insert link (Ctrl+K)">${icon('link')}</button>
-      <button class="icon-btn" data-cmd="removeFormat" title="Clear formatting">${icon('clear')}</button>
+      <button class="icon-btn" data-cmd="createLink" title="Insert Link (Ctrl+K)">${icon('link')}</button>
+      <button class="icon-btn" data-cmd="removeFormat" title="Clear Formatting">${icon('clear')}</button>
       <span class="sep"></span>
-      <button class="icon-btn" data-c="attach" title="Attach files">${icon('attach')}</button>
+      <button class="icon-btn" data-c="attach" title="Attach Files">${icon('attach')}</button>
     </div>
-    <div class="editor-wrap"><div class="editor" contenteditable="true" spellcheck="true" data-placeholder="Write your message…"></div></div>
+    <div class="editor-wrap"><div class="editor" contenteditable="true" spellcheck="true" data-placeholder="Write Your Message…"></div></div>
     <div class="compose-atts"></div>
     <div class="compose-foot">
-      <div class="send-group"><button class="btn primary" data-c="send" title="Send (Ctrl+Enter)">${icon('send')}Send</button><button class="btn primary" data-c="sendmenu" title="Send options">${icon('chevron')}</button></div>
+      <div class="send-group"><button class="btn primary" data-c="send" title="Send (Ctrl+Enter)">${icon('send')}Send</button><button class="btn primary" data-c="sendmenu" title="Send Options">${icon('chevron')}</button></div>
       <div class="compose-warn hidden"></div>
       <div class="spacer"></div>
       <label class="check" style="font-size:12.5px;color:var(--muted)"><input type="checkbox" class="toggle" data-f="receipt"> Read receipt</label>
-      <button class="icon-btn danger" data-c="discard" title="Discard draft">${icon('trash')}</button>
+      <button class="icon-btn danger" data-c="discard" title="Discard Draft">${icon('trash')}</button>
     </div>
   </div>`);
   $('#compose-layer').appendChild(el);
@@ -1000,7 +1000,7 @@ function openCompose(init = {}) {
   renderAtts(c);
   const markDirty = () => { c.dirty = true; scheduleDraft(c); updateWarn(c); };
   editor.addEventListener('input', markDirty);
-  $('.subject', el).addEventListener('input', e => { c.subject = e.target.value; $('.compose-head h3', el).textContent = c.subject || 'New message'; markDirty(); });
+  $('.subject', el).addEventListener('input', e => { c.subject = e.target.value; $('.compose-head h3', el).textContent = c.subject || 'New Message'; markDirty(); });
   $('[data-f="from"]', el).onchange = e => {
     const prev = acctById(c.accountId);
     c.accountId = e.target.value;
@@ -1019,7 +1019,7 @@ function openCompose(init = {}) {
     if (b.dataset.cmd === 'createLink') {
       const sel = window.getSelection();
       const range = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
-      const url = await promptBox('Insert link', 'URL', 'https://');
+      const url = await promptBox('Insert Link', 'URL', 'https://');
       if (!url || url === 'https://') return;
       editor.focus();
       if (range) { sel.removeAllRanges(); sel.addRange(range); }
@@ -1206,7 +1206,7 @@ function closeCompose() {
 }
 async function discardCompose(c) {
   if (c.dirty || c.draftUid) {
-    if (!await confirmBox('Discard draft?', 'This message will be deleted.', 'Discard', true)) return;
+    if (!await confirmBox('Discard Draft?', 'This message will be deleted.', 'Discard', true)) return;
   }
   if (c.draftUid) quiet('mail:deleteDraft', c.accountId, c.draftUid).then(() => loadFolders(c.accountId));
   closeCompose();
@@ -1220,10 +1220,10 @@ async function validateForSend(c) {
   const text = $('.editor', c.el).innerText;
   const fresh = text.split(/\n(?:On .+ wrote:|-{5,} Forwarded)/)[0];
   if (!c.attachments.length && /\b(attach(ed|ment|ments)?|enclosed|see the file)\b/i.test(fresh)) {
-    if (!await confirmBox('Forgot an attachment?', 'Your message mentions an attachment, but nothing is attached.', 'Send anyway')) return false;
+    if (!await confirmBox('Forgot an Attachment?', 'Your message mentions an attachment, but nothing is attached.', 'Send Anyway')) return false;
   }
   if (!c.subject.trim()) {
-    if (!await confirmBox('No subject', 'Send this message without a subject?', 'Send anyway')) return false;
+    if (!await confirmBox('No Subject', 'Send this message without a subject?', 'Send Anyway')) return false;
   }
   return true;
 }
@@ -1276,12 +1276,12 @@ function sendMenu(c, anchor) {
     { label: `In 1 hour`, icon: 'snooze', run: () => sched(new Date(now.getTime() + 3600e3)) },
     { label: `Tomorrow 8:00 AM`, icon: 'snooze', run: () => sched(tomorrow8) },
     { label: `Monday 8:00 AM`, icon: 'snooze', run: () => sched(mon8) },
-    { label: 'Pick date & time…', icon: 'snooze', run: () => {
-      const body = frag(`<div><div class="field"><label>Send at</label><input type="datetime-local" class="input"></div><div class="hint">Maypen Mail must be running (it can stay in the system tray) for scheduled messages to go out.</div></div>`);
-      const m = modal({ title: 'Schedule send', body, foot: [btn('Cancel', '', () => m.close()), btn('Schedule', 'primary', () => { const v = $('input', body).value; if (!v) return; const d = new Date(v); if (d <= new Date()) return toast('Pick a time in the future', 'err'); m.close(); sched(d); })] });
+    { label: 'Pick Date & Time…', icon: 'snooze', run: () => {
+      const body = frag(`<div><div class="field"><label>Send At</label><input type="datetime-local" class="input"></div><div class="hint">Maypen Mail must be running (it can stay in the system tray) for scheduled messages to go out.</div></div>`);
+      const m = modal({ title: 'Schedule Send', body, foot: [btn('Cancel', '', () => m.close()), btn('Schedule', 'primary', () => { const v = $('input', body).value; if (!v) return; const d = new Date(v); if (d <= new Date()) return toast('Pick a time in the future', 'err'); m.close(); sched(d); })] });
     } },
     '-',
-    { label: 'Save draft now', icon: 'drafts', run: () => saveDraft(c, true) },
+    { label: 'Save Draft Now', icon: 'drafts', run: () => saveDraft(c, true) },
   ]);
 }
 
@@ -1294,7 +1294,7 @@ async function refreshScheduledCount() {
 
 async function openScheduled() {
   const [sched, snz] = await Promise.all([call('scheduled:list'), call('snoozed:list')]);
-  const body = frag(`<div><div class="section-title">Scheduled to send</div><div class="list-plain" id="sl"></div><div class="section-title">Snoozed</div><div class="list-plain" id="zl"></div></div>`);
+  const body = frag(`<div><div class="section-title">Scheduled to Send</div><div class="list-plain" id="sl"></div><div class="section-title">Snoozed</div><div class="list-plain" id="zl"></div></div>`);
   const sl = $('#sl', body), zl = $('#zl', body);
   if (!sched.length) sl.innerHTML = '<div class="hint">Nothing scheduled. Use the arrow next to Send to schedule a message.</div>';
   for (const s of sched.sort((a, b) => a.sendAt - b.sendAt)) {
@@ -1307,7 +1307,7 @@ async function openScheduled() {
   for (const s of snz.sort((a, b) => a.until - b.until)) {
     zl.appendChild(frag(`<div class="item">${icon('snooze')}<div class="grow"><b>${esc(s.summary?.subject || '(no subject)')}</b><span>${esc(s.summary?.from?.name || s.summary?.from?.address || '')} · returns ${fmtFull(s.until)}</span></div></div>`));
   }
-  const m = modal({ title: 'Scheduled & snoozed', body, foot: false });
+  const m = modal({ title: 'Scheduled & Snoozed', body, foot: false });
 }
 
 /* ---------------- settings & accounts ---------------- */
@@ -1317,7 +1317,7 @@ const PRESETS = {
   outlook: { label: 'Microsoft 365', imap: { host: 'outlook.office365.com', port: 993, security: 'ssl' }, smtp: { host: 'smtp.office365.com', port: 587, security: 'starttls' }, note: 'Your admin must allow IMAP/SMTP AUTH. Personal Outlook.com accounts may require OAuth and might not accept passwords.' },
   yahoo: { label: 'Yahoo', imap: { host: 'imap.mail.yahoo.com', port: 993, security: 'ssl' }, smtp: { host: 'smtp.mail.yahoo.com', port: 465, security: 'ssl' }, note: 'Generate an app password in Yahoo Account Security.' },
   icloud: { label: 'iCloud', imap: { host: 'imap.mail.me.com', port: 993, security: 'ssl' }, smtp: { host: 'smtp.mail.me.com', port: 587, security: 'starttls' }, note: 'Use an app-specific password from appleid.apple.com.' },
-  custom: { label: 'Other / custom', imap: { host: '', port: 993, security: 'ssl' }, smtp: { host: '', port: 465, security: 'ssl' }, note: 'Enter the IMAP and SMTP details from your email provider.' },
+  custom: { label: 'Other / Custom', imap: { host: '', port: 993, security: 'ssl' }, smtp: { host: '', port: 465, security: 'ssl' }, note: 'Enter the IMAP and SMTP details from your email provider.' },
 };
 function guessPreset(email) {
   const d = domainOf(email);
@@ -1336,21 +1336,21 @@ function openAccountEditor(existing, onDone) {
     <div class="label" style="margin-bottom:8px">Provider</div>
     <div class="preset-grid">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset ${k === preset ? 'active' : ''}" data-p="${k}">${p.label}</button>`).join('')}</div>
     <div class="banner" id="pnote" style="margin:0 0 16px">${icon('info')}<div></div></div>
-    <div class="row"><div class="field"><label>Email address</label><input class="input" data-k="email" placeholder="admin@maypencs.net" value="${esc(a.email || '')}"></div>
-    <div class="field"><label>Your name (shown to recipients)</label><input class="input" data-k="displayName" placeholder="Maypen Cybersecurity" value="${esc(a.displayName || '')}"></div></div>
+    <div class="row"><div class="field"><label>Email Address</label><input class="input" data-k="email" placeholder="admin@maypencs.net" value="${esc(a.email || '')}"></div>
+    <div class="field"><label>Your Name (shown to recipients)</label><input class="input" data-k="displayName" placeholder="Maypen Cybersecurity" value="${esc(a.displayName || '')}"></div></div>
     <div class="row"><div class="field"><label>Password</label><input class="input" type="password" data-k="imapPassword" placeholder="${existing && existing.hasPassword ? '•••••••• (unchanged)' : ''}"></div>
-    <div class="field"><label>Account label</label><input class="input" data-k="name" placeholder="Business" value="${esc(a.name || '')}"></div></div>
-    <div class="section-title">Incoming mail (IMAP)</div>
+    <div class="field"><label>Account Label</label><input class="input" data-k="name" placeholder="Business" value="${esc(a.name || '')}"></div></div>
+    <div class="section-title">Incoming Mail (IMAP)</div>
     <div class="row"><div class="field"><label>Server</label><input class="input" data-k="imap.host" value="${esc(a.imap.host)}"></div><div class="field narrow"><label>Port</label><input class="input" data-k="imap.port" value="${esc(a.imap.port)}"></div><div class="field narrow"><label>Security</label>${secSel('imap.security', a.imap.security)}</div></div>
-    <div class="field"><label>Username <span class="muted">(usually your full email)</span></label><input class="input" data-k="imap.user" placeholder="same as email" value="${esc(a.imap.user || '')}"></div>
-    <div class="section-title">Outgoing mail (SMTP)</div>
+    <div class="field"><label>Username <span class="muted">(usually your full email)</span></label><input class="input" data-k="imap.user" placeholder="Same as Email" value="${esc(a.imap.user || '')}"></div>
+    <div class="section-title">Outgoing Mail (SMTP)</div>
     <div class="row"><div class="field"><label>Server</label><input class="input" data-k="smtp.host" value="${esc(a.smtp.host)}"></div><div class="field narrow"><label>Port</label><input class="input" data-k="smtp.port" value="${esc(a.smtp.port)}"></div><div class="field narrow"><label>Security</label>${secSel('smtp.security', a.smtp.security)}</div></div>
     <label class="check"><input type="checkbox" class="toggle" data-k="smtpSameAuth" ${a.smtpSameAuth !== false ? 'checked' : ''}> Use the same username and password for sending</label>
-    <div class="row ${a.smtpSameAuth !== false ? 'hidden' : ''}" id="smtpauth"><div class="field"><label>SMTP username</label><input class="input" data-k="smtp.user" value="${esc(a.smtp.user || '')}"></div><div class="field"><label>SMTP password</label><input class="input" type="password" data-k="smtpPassword"></div></div>
+    <div class="row ${a.smtpSameAuth !== false ? 'hidden' : ''}" id="smtpauth"><div class="field"><label>SMTP Username</label><input class="input" data-k="smtp.user" value="${esc(a.smtp.user || '')}"></div><div class="field"><label>SMTP Password</label><input class="input" type="password" data-k="smtpPassword"></div></div>
     <div class="section-title">Options</div>
     <label class="check"><input type="checkbox" class="toggle" data-k="saveSent" ${a.saveSent !== false ? 'checked' : ''}> Save a copy of sent messages to the Sent folder</label>
     <div class="field" style="margin-top:8px"><label>Signature</label><textarea class="input" data-k="signature" placeholder="Your Name&#10;Maypen Cybersecurity · maypencs.net&#10;@MaypenCS">${esc(a.signature || '')}</textarea><div class="hint">Plain text, or HTML for a formatted signature.</div></div>
-    <div class="row"><div class="field"><label>Account color</label><input type="color" class="input" data-k="color" value="${esc(a.color || '#B6FF3B')}" style="padding:3px;height:36px"></div><div></div></div>
+    <div class="row"><div class="field"><label>Account Color</label><input type="color" class="input" data-k="color" value="${esc(a.color || '#B6FF3B')}" style="padding:3px;height:36px"></div><div></div></div>
     <div id="test-out"></div>
   </div>`);
   const setNote = () => { $('#pnote div', body).textContent = PRESETS[preset].note; };
@@ -1414,7 +1414,7 @@ function openAccountEditor(existing, onDone) {
     saveBtn.disabled = false;
     if (!r) return;
     if (!r.imap.ok || !r.smtp.ok) {
-      if (!await confirmBox('Connection problem', 'One or both connections failed. Save this account anyway?', 'Save anyway')) return;
+      if (!await confirmBox('Connection Problem', 'One or both connections failed. Save this account anyway?', 'Save Anyway')) return;
     }
     const acct = await call('accounts:save', d);
     m.close();
@@ -1424,18 +1424,18 @@ function openAccountEditor(existing, onDone) {
     if (!existing) selectView(S.accounts.length > 1 ? 'unified' : acct.id, 'INBOX');
     onDone && onDone();
   };
-  const saveBtn = btn(existing ? 'Save' : 'Add account', 'primary', save);
+  const saveBtn = btn(existing ? 'Save' : 'Add Account', 'primary', save);
   const m = modal({
-    title: existing ? `Edit ${existing.email}` : 'Add email account', body,
-    foot: [existing ? btn('Remove account', 'danger', async () => {
-      if (!await confirmBox('Remove account', `Remove <b>${esc(existing.email)}</b> from Maypen Mail? Your mail stays on the server.`, 'Remove', true)) return;
+    title: existing ? `Edit ${existing.email}` : 'Add Email Account', body,
+    foot: [existing ? btn('Remove Account', 'danger', async () => {
+      if (!await confirmBox('Remove Account', `Remove <b>${esc(existing.email)}</b> from Maypen Mail? Your mail stays on the server.`, 'Remove', true)) return;
       await call('accounts:remove', existing.id);
       m.close();
       S.accounts = await call('accounts:list');
       delete S.folders[existing.id];
       selectView(S.accounts.length > 1 ? 'unified' : (S.accounts[0] ? S.accounts[0].id : 'unified'), 'INBOX');
       onDone && onDone();
-    }) : null, frag('<div class="spacer"></div>'), btn('Test connection', '', runTest), btn('Cancel', '', () => m.close()), saveBtn].filter(Boolean),
+    }) : null, frag('<div class="spacer"></div>'), btn('Test Connection', '', runTest), btn('Cancel', '', () => m.close()), saveBtn].filter(Boolean),
   });
   m.querySelector('.modal').style.width = 'min(640px, 94vw)';
   setTimeout(() => $('[data-k="email"]', body).focus(), 40);
@@ -1446,7 +1446,7 @@ async function openSettings(tab = 'general') {
   const body = frag(`<div class="settings"><div class="settings-nav">
     <button class="nav-item" data-t="general">${icon('globe')}<span class="label">General</span></button>
     <button class="nav-item" data-t="accounts">${icon('user')}<span class="label">Accounts</span></button>
-    <button class="nav-item" data-t="security">${icon('shield')}<span class="label">Security &amp; privacy</span></button>
+    <button class="nav-item" data-t="security">${icon('shield')}<span class="label">Security &amp; Privacy</span></button>
     <button class="nav-item" data-t="shortcuts">${icon('code')}<span class="label">Shortcuts</span></button>
     <button class="nav-item" data-t="about">${icon('info')}<span class="label">About</span></button>
   </div><div class="settings-content"></div></div>`);
@@ -1454,33 +1454,33 @@ async function openSettings(tab = 'general') {
   const tog = (k, label, hint = '') => `<label class="check"><input type="checkbox" class="toggle" data-s="${k}" ${S.settings[k] ? 'checked' : ''}><span>${label}${hint ? `<div class="hint">${hint}</div>` : ''}</span></label>`;
   const tabs = {
     general: () => `<div class="section-title">Reading</div>
-      <div class="row"><div class="field"><label>List density</label><select class="input" data-s="density"><option value="comfortable" ${S.settings.density === 'comfortable' ? 'selected' : ''}>Comfortable</option><option value="compact" ${S.settings.density === 'compact' ? 'selected' : ''}>Compact</option></select></div><div></div></div>
+      <div class="row"><div class="field"><label>List Density</label><select class="input" data-s="density"><option value="comfortable" ${S.settings.density === 'comfortable' ? 'selected' : ''}>Comfortable</option><option value="compact" ${S.settings.density === 'compact' ? 'selected' : ''}>Compact</option></select></div><div></div></div>
       ${tog('showSnippets', 'Show message previews in the list')}
       ${tog('darkEmails', 'Dark reading mode for HTML emails', 'Inverts bright newsletters to match the dark theme.')}
       <div class="section-title">Sending</div>
-      <div class="row"><div class="field"><label>Undo send window</label><select class="input" data-s="undoSendSeconds">${[0, 5, 8, 10, 20, 30].map(n => `<option value="${n}" ${Number(S.settings.undoSendSeconds) === n ? 'selected' : ''}>${n ? n + ' seconds' : 'Off'}</option>`).join('')}</select></div><div></div></div>
-      <div class="section-title">Notifications &amp; startup</div>
+      <div class="row"><div class="field"><label>Undo Send Window</label><select class="input" data-s="undoSendSeconds">${[0, 5, 8, 10, 20, 30].map(n => `<option value="${n}" ${Number(S.settings.undoSendSeconds) === n ? 'selected' : ''}>${n ? n + ' seconds' : 'Off'}</option>`).join('')}</select></div><div></div></div>
+      <div class="section-title">Notifications &amp; Startup</div>
       ${tog('notifications', 'Desktop notifications for new mail')}
       ${tog('notificationSound', 'Play notification sound')}
       ${tog('minimizeToTray', 'Keep running in the system tray when closed', 'Needed for push notifications, snooze and scheduled send.')}
       ${tog('startWithWindows', 'Start with Windows')}
       ${tog('startMinimized', 'Start minimized to tray')}
-      <div class="row" style="margin-top:8px"><div class="field"><label>Background check interval</label><select class="input" data-s="pollMinutes">${[1, 2, 5, 10, 15, 30].map(n => `<option value="${n}" ${Number(S.settings.pollMinutes) === n ? 'selected' : ''}>Every ${n} min</option>`).join('')}</select><div class="hint">Inboxes also receive instant push via IMAP IDLE.</div></div><div></div></div>
-      <div class="section-title">Default email app</div>
-      <button class="btn" id="set-default">${icon('send')} Register for mailto: links</button>
+      <div class="row" style="margin-top:8px"><div class="field"><label>Background Check Interval</label><select class="input" data-s="pollMinutes">${[1, 2, 5, 10, 15, 30].map(n => `<option value="${n}" ${Number(S.settings.pollMinutes) === n ? 'selected' : ''}>Every ${n} min</option>`).join('')}</select><div class="hint">Inboxes also receive instant push via IMAP IDLE.</div></div><div></div></div>
+      <div class="section-title">Default Email App</div>
+      <button class="btn" id="set-default">${icon('send')} Register for mailto: Links</button>
       <div class="hint" style="margin-top:6px">Then choose Maypen Mail under Windows Settings → Apps → Default apps → Email.</div>`,
-    accounts: () => `<div class="section-title">Email accounts</div><div id="acct-list"></div><button class="btn primary" id="acct-add" style="margin-top:8px">${icon('plus')} Add account</button>`,
+    accounts: () => `<div class="section-title">Email Accounts</div><div id="acct-list"></div><button class="btn primary" id="acct-add" style="margin-top:8px">${icon('plus')} Add Account</button>`,
     security: () => `<div class="section-title">Maypen Shield</div>
       <div class="banner" style="margin:0 0 12px">${icon('shieldCheck')}<div>Every message is checked for SPF/DKIM/DMARC results, display-name spoofing, Reply-To hijacking, lookalike and punycode domains, deceptive or IP-based links, URL shorteners, dangerous or double-extension attachments, macro documents and pressure language.</div></div>
       ${tog('linkConfirm', 'Confirm before opening links', 'Shows the real destination before your browser opens. Deceptive links always ask.')}
       <div class="section-title">Privacy</div>
       ${tog('loadRemoteImages', 'Load remote images automatically', 'Off blocks tracking pixels and read-receipts hidden in images. Recommended: off.')}
-      <div class="field" style="margin-top:8px"><label>Senders allowed to load images</label><div id="trusted" class="list-plain"></div></div>
-      <div class="section-title">Credential storage</div>
+      <div class="field" style="margin-top:8px"><label>Senders Allowed to Load Images</label><div id="trusted" class="list-plain"></div></div>
+      <div class="section-title">Credential Storage</div>
       <div class="hint">Passwords are encrypted with Windows Data Protection (DPAPI), tied to your Windows user account, and never leave this PC except to log in to your mail server over TLS.</div>
-      <div style="margin-top:10px"><button class="btn" id="open-data">${icon('folder')} Open data folder</button></div>`,
-    shortcuts: () => `<div class="section-title">Keyboard shortcuts</div><div class="kbd-hints" style="display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:13px">
-      ${[['C', 'New message'], ['R', 'Reply'], ['A', 'Reply all'], ['F', 'Forward'], ['E', 'Archive'], ['Del / #', 'Delete'], ['!', 'Report junk'], ['S', 'Flag / unflag'], ['U', 'Toggle read / unread'], ['V', 'Move to folder'], ['B', 'Snooze'], ['J / ↓', 'Next message'], ['K / ↑', 'Previous message'], ['X', 'Select message'], ['Ctrl+A', 'Select all'], ['/', 'Search'], ['F5', 'Refresh'], ['Ctrl+Enter', 'Send (in compose)'], ['Ctrl+K', 'Insert link'], ['Esc', 'Close / clear']].map(([k, v]) => `<span><kbd>${k}</kbd></span><span>${v}</span>`).join('')}</div>`,
+      <div style="margin-top:10px"><button class="btn" id="open-data">${icon('folder')} Open Data Folder</button></div>`,
+    shortcuts: () => `<div class="section-title">Keyboard Shortcuts</div><div class="kbd-hints" style="display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:13px">
+      ${[['C', 'New Message'], ['R', 'Reply'], ['A', 'Reply All'], ['F', 'Forward'], ['E', 'Archive'], ['Del / #', 'Delete'], ['!', 'Report Junk'], ['S', 'Flag / Unflag'], ['U', 'Toggle Read / Unread'], ['V', 'Move to Folder'], ['B', 'Snooze'], ['J / ↓', 'Next Message'], ['K / ↑', 'Previous Message'], ['X', 'Select Message'], ['Ctrl+A', 'Select All'], ['/', 'Search'], ['F5', 'Refresh'], ['Ctrl+Enter', 'Send (in compose)'], ['Ctrl+K', 'Insert Link'], ['Esc', 'Close / Clear']].map(([k, v]) => `<span><kbd>${k}</kbd></span><span>${v}</span>`).join('')}</div>`,
     about: () => `<div class="about"><img src="${MARK}" alt=""><h2>maypen <span style="color:var(--lime)">mail</span></h2><div class="sub">MAYPEN CYBERSECURITY</div><p class="muted" style="margin-top:16px">Version ${esc(info.version || '')}<br>maypencs.net · @MaypenCS</p><p class="hint">Data folder: ${esc(info.dataDir || '')}</p></div>`,
   };
   const show = t => {
@@ -1505,7 +1505,7 @@ async function openSettings(tab = 'general') {
       const tl = $('#trusted', content);
       const draw = () => {
         tl.innerHTML = '';
-        if (!(S.settings.trustedSenders || []).length) tl.innerHTML = '<div class="hint">None yet — use "Always from sender" on a message.</div>';
+        if (!(S.settings.trustedSenders || []).length) tl.innerHTML = '<div class="hint">None yet — use "Always From Sender" on a message.</div>';
         for (const s of S.settings.trustedSenders || []) {
           const it = frag(`<div class="item"><div class="grow">${esc(s)}</div></div>`);
           it.appendChild(btn('Remove', 'ghost', async () => { S.settings = await call('settings:set', { trustedSenders: S.settings.trustedSenders.filter(x => x !== s) }); draw(); }));
@@ -1598,7 +1598,7 @@ $('#btn-settings').onclick = () => openSettings();
 $('#btn-scheduled').onclick = () => openScheduled();
 $('#btn-refresh').onclick = () => refreshAll();
 $('#btn-list-more').onclick = e => {
-  if (S.view.acct === 'unified') return menuAt(e.currentTarget, [{ label: 'Mark all inboxes read', icon: 'check', run: async () => { for (const a of S.accounts) await call('mail:markAllRead', a.id, 'INBOX'); S.list.forEach(m => { m.seen = true; }); renderList(); S.accounts.forEach(a => loadFolders(a.id)); } }]);
+  if (S.view.acct === 'unified') return menuAt(e.currentTarget, [{ label: 'Mark All Inboxes Read', icon: 'check', run: async () => { for (const a of S.accounts) await call('mail:markAllRead', a.id, 'INBOX'); S.list.forEach(m => { m.seen = true; }); renderList(); S.accounts.forEach(a => loadFolders(a.id)); } }]);
   const f = folderMeta(S.view.acct, S.view.folder);
   if (f) menuAt(e.currentTarget, folderMenu(S.view.acct, f));
 };
