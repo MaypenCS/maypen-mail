@@ -185,8 +185,8 @@ function createTray() {
   tray.setToolTip('Maypen Mail');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open Maypen Mail', click: showWindow },
-    { label: 'New message', click: () => { showWindow(); send('compose:new'); } },
-    { label: 'Check mail now', click: () => send('mail:refresh') },
+    { label: 'New Message', click: () => { showWindow(); send('compose:new'); } },
+    { label: 'Check Mail Now', click: () => send('mail:refresh') },
     { type: 'separator' },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } },
   ]));
